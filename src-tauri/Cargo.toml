@@ -1,0 +1,57 @@
+[package]
+name = "clash-pill"
+version = "0.1.0"
+description = "面向 Clash Verge Rev (Mihomo 内核) 的 Windows 双形态自适应毛玻璃悬浮小组件"
+authors = ["LunarX-0246"]
+license = "MIT"
+repository = "https://github.com/LunarX-0246/clash-pill"
+edition = "2021"
+
+[lib]
+# Tauri v2 推荐库名后缀，避免与 Windows 可执行文件名冲突
+name = "clash_pill_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = "0.24"
+futures-util = "0.3"
+http = "1"
+http-body-util = "0.1"
+bytes = "1"
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls"] }
+notify = "6"
+dirs = "5"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Dwm",
+    "Win32_System_Registry",
+    "Win32_Networking_WinInet",
+    "Win32_System_Services",
+] }
+
+[profile.release]
+# 发布版体积与性能优化配置
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

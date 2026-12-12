@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/* ============================================================
+ * clash-pill 双主题毛玻璃视觉令牌与全局渲染样式
+ * ============================================================ */
+
+:root {
+  --glass-opacity: 0.78;
+  --accent-color: #22c985;
+  --accent-glow: rgba(34, 201, 133, 0.24);
+}
+
+/* 深色模式：深墨绿/烟灰磨砂玻璃，呼应现代 Win11 暗夜质感 */
+[data-theme="dark"] {
+  --glass-bg-rgb: 19, 27, 24;
+  --glass-tile-bg: rgba(255, 255, 255, 0.055);
+  --glass-tile-bg-hover: rgba(255, 255, 255, 0.095);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border-strong: rgba(255, 255, 255, 0.22);
+  --glass-inner-highlight: rgba(255, 255, 255, 0.16);
+  --glass-divider: rgba(255, 255, 255, 0.1);
+  --glass-track: rgba(255, 255, 255, 0.09);
+  /* 彻底去除外围投影，仅保留玻璃顶部 1px 内高光线，确保圆角外缘 100% 干净锐利 */
+  --glass-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.14);
+  --text-primary: rgba(246, 250, 248, 0.97);
+  --text-secondary: rgba(212, 226, 220, 0.82);
+  --text-muted: rgba(172, 192, 184, 0.62);
+  --badge-bg: rgba(255, 255, 255, 0.08);
+  --badge-border: rgba(255, 255, 255, 0.14);
+  --switch-off-bg: rgba(255, 255, 255, 0.16);
+  --input-bg: rgba(0, 0, 0, 0.28);
+  --status-ok: #27d98f;
+  --status-ok-bg: rgba(34, 201, 133, 0.18);
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(245, 158, 11, 0.16);
+  --status-err: #f87171;
+}
+
+/* 浅色模式：清透雾白磨砂玻璃，在高亮壁纸下依然清晰锐利 */
+[data-theme="light"] {
+  --glass-bg-rgb: 245, 248, 247;
+  --glass-tile-bg: rgba(15, 23, 20, 0.045);
+  --glass-tile-bg-hover: rgba(15, 23, 20, 0.08);
+  --glass-border: rgba(15, 23, 20, 0.15);
+  --glass-border-strong: rgba(15, 23, 20, 0.22);
+  --glass-inner-highlight: rgba(255, 255, 255, 0.85);
+  --glass-divider: rgba(15, 23, 20, 0.1);
+  --glass-track: rgba(15, 23, 20, 0.08);
+  /* 彻底去除外围投影，仅保留玻璃顶部 1px 内高光线，避免浅色背景下出现外圈灰雾 */
+  --glass-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+  --text-primary: rgba(15, 24, 21, 0.96);
+  --text-secondary: rgba(36, 52, 46, 0.84);
+  --text-muted: rgba(68, 88, 81, 0.64);
+  --badge-bg: rgba(15, 23, 20, 0.06);
+  --badge-border: rgba(15, 23, 20, 0.12);
+  --switch-off-bg: rgba(15, 23, 20, 0.18);
+  --input-bg: rgba(255, 255, 255, 0.72);
+  --status-ok: #0f8a57;
+  --status-ok-bg: rgba(15, 138, 87, 0.14);
+  --status-warn: #b45309;
+  --status-warn-bg: rgba(217, 119, 6, 0.14);
+  --status-err: #dc2626;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family:
+    "Segoe UI Variable",
+    "Segoe UI",
+    "Microsoft YaHei UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 核心毛玻璃容器：多层渐变 + 环境模式溢光 + 玻璃高光描边
+ * 性能优化：Windows 透明 WebView2 外层 CSS backdrop-filter 无法穿透模糊桌面且极耗 GPU，
+ * 去掉外层重模糊后既保持同等磨砂透视观感，又可将展开/收起动画锁定 60/120fps 满帧。 */
+.glass-surface {
+  pointer-events: auto;
+  background:
+    radial-gradient(
+      140% 120% at 10% 0%,
+      var(--accent-glow) 0%,
+      transparent 55%
+    ),
+    rgba(var(--glass-bg-rgb), var(--glass-opacity));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease;
+}
+
+/* 动画层强制 GPU 合成提示，杜绝缩放与位移动画期间的 CPU 重绘掉帧 */
+.gpu-morph {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* 内嵌子卡片（系统代理 / TUN / 订阅进度卡片） */
+.glass-tile {
+  background: var(--glass-tile-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.glass-tile:hover {
+  background: var(--glass-tile-bg-hover);
+  border-color: var(--glass-border-strong);
+}
+
+/* 全局模式下的温柔呼吸提醒光晕（防止忘切回规则偷跑流量） */
+@keyframes global-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(245, 158, 11, 0.55),
+      0 0 10px 1px rgba(245, 158, 11, 0.7);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px rgba(245, 158, 11, 0),
+      0 0 14px 2px rgba(245, 158, 11, 0.9);
+  }
+}
+
+.status-dot-global {
+  animation: global-pulse 2.2s ease-in-out infinite;
+}
+
+/* 精致自定义透明滚动条（设置页内部需要时使用） */
+.thin-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: var(--glass-border-strong);
+  border-radius: 999px;
+}
+
+/* 透明度调节滑块样式 */
+input[type="range"].glass-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--glass-track);
+  outline: none;
+}
+
+input[type="range"].glass-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #22c985;
+  box-shadow: 0 0 8px rgba(34, 201, 133, 0.65);
+  cursor: pointer;
+}
